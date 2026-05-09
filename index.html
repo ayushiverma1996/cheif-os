@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExecHub — Executive Productivity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0e;--bg2:#131316;--bg3:#1a1a1f;--bg4:#222228;--bg5:#2a2a32;
+  --border:#252530;--border2:#32323e;--border3:#3e3e4c;
+  --text:#eeedf4;--text2:#a09eb8;--text3:#65637a;--text4:#45435a;
+  --accent:#7c6ef7;--accent-h:#9185ff;--accent-bg:rgba(124,110,247,0.13);--accent-bg2:rgba(124,110,247,0.07);
+  --green:#3ecf8e;--green-bg:rgba(62,207,142,0.11);--green-bg2:rgba(62,207,142,0.06);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,0.12);
+  --red:#f04444;--red-bg:rgba(240,68,68,0.11);
+  --blue:#38bdf8;--blue-bg:rgba(56,189,248,0.11);
+  --pink:#f472b6;--pink-bg:rgba(244,114,182,0.11);
+  --r:7px;--r2:11px;--r3:15px;--r4:20px;
+  --shadow:0 2px 12px rgba(0,0,0,0.4);
+  --shadow2:0 8px 32px rgba(0,0,0,0.5);
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.5;overflow:hidden;height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none;outline:none}
+input,select,textarea{outline:none}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text4)}
+
+/* ===== LAYOUT ===== */
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh;overflow:hidden}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main-area{display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* ===== SIDEBAR ===== */
+.sidebar-logo{padding:18px 16px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:30px;height:30px;background:var(--accent);border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+.logo-mark svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2}
+.logo-wordmark{line-height:1.1}
+.logo-name{font-size:13px;font-weight:600;letter-spacing:-0.3px}
+.logo-tag{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.8px}
+
+.user-switch{margin:4px 10px 6px;padding:9px 10px;background:var(--bg3);border-radius:var(--r2);display:flex;align-items:center;gap:9px;cursor:pointer;transition:background .15s;border:1px solid var(--border)}
+.user-switch:hover{background:var(--bg4)}
+.avatar{border-radius:50%;display:grid;place-items:center;font-weight:600;flex-shrink:0;font-size:11px;letter-spacing:0.3px}
+.av-f{background:var(--accent-bg);color:var(--accent-h);width:28px;height:28px}
+.av-ea{background:var(--green-bg);color:var(--green);width:28px;height:28px}
+.av-sm{width:22px;height:22px;font-size:9px}
+.user-info{flex:1;min-width:0}
+.user-name-s{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role-s{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.3px}
+.role-chip{font-size:9px;padding:2px 7px;border-radius:12px;font-family:'DM Mono',monospace;font-weight:500;flex-shrink:0}
+.rc-f{background:var(--accent-bg);color:var(--accent-h)}
+.rc-ea{background:var(--green-bg);color:var(--green)}
+
+.nav-scroll{flex:1;overflow-y:auto;padding:4px 0 8px}
+.nav-section-label{font-size:9px;color:var(--text4);letter-spacing:1.2px;font-family:'DM Mono',monospace;font-weight:600;padding:10px 14px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;transition:all .13s;font-size:13px;color:var(--text2);margin:1px 6px;border-radius:var(--r);position:relative}
+.nav-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent-h);background:var(--accent-bg2);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent);border-radius:0 2px 2px 0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-family:'DM Mono',monospace;font-weight:600;min-width:18px;text-align:center}
+.nav-badge.amber{background:var(--amber)}
+
+.sidebar-bottom{padding:10px;border-top:1px solid var(--border);flex-shrink:0}
+.notif-trigger{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:12px;width:100%;transition:all .13s;cursor:pointer;position:relative}
+.notif-trigger:hover{background:var(--bg4);color:var(--text)}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;position:absolute;top:7px;left:24px;border:2px solid var(--bg2)}
+
+/* ===== TOP BAR ===== */
+.topbar{display:flex;align-items:center;padding:0 28px;height:52px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;gap:12px}
+.topbar-title{font-size:16px;font-weight:600;letter-spacing:-0.4px}
+.topbar-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px}
+.topbar-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--r);font-size:12px;font-weight:500;transition:all .13s;white-space:nowrap}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-h)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg4);color:var(--text)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid rgba(240,68,68,.2)}
+.btn-danger:hover{background:rgba(240,68,68,.2)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px;border-radius:5px}
+
+/* ===== PAGE CONTENT ===== */
+.page-wrap{flex:1;overflow-y:auto;overflow-x:hidden}
+.page{display:none;animation:fadeUp .2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-body{padding:22px 28px;max-width:1400px}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:500;font-family:'DM Mono',monospace;letter-spacing:0.2px;white-space:nowrap}
+.b-purple{background:var(--accent-bg);color:var(--accent-h)}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-pink{background:var(--pink-bg);color:var(--pink)}
+.b-gray{background:var(--bg4);color:var(--text2);border:1px solid var(--border2)}
+
+/* ===== CARDS ===== */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px}
+.card-sm{padding:12px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;font-family:'DM Mono',monospace}
+
+/* ===== FORMS ===== */
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:10px;color:var(--text3);letter-spacing:.8px;font-family:'DM Mono',monospace;font-weight:600;margin-bottom:5px}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:8px 11px;color:var(--text);font-size:13px;transition:border-color .13s}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text4)}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2365637a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:9px;padding-right:26px}
+textarea.form-input{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(3px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);padding:24px;width:500px;max-height:88vh;overflow-y:auto;transform:scale(.96) translateY(8px);transition:transform .2s;box-shadow:var(--shadow2)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-lg{width:660px}
+.modal-xl{width:820px}
+.modal-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.modal-title{font-size:16px;font-weight:600;letter-spacing:-.4px}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:20px}
+.modal-close{width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:grid;place-items:center;color:var(--text2);flex-shrink:0}
+.modal-close:hover{background:var(--bg4);color:var(--text)}
+.modal-close svg{width:14px;height:14px;stroke:currentColor;fill:none}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ===== DASHBOARD ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;position:relative;overflow:hidden}
+.stat-val{font-size:28px;font-weight:700;letter-spacing:-1.5px;line-height:1;margin-bottom:5px}
+.stat-lbl{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:1px;font-weight:600}
+.stat-note{font-size:11px;color:var(--text3);margin-top:5px}
+.stat-accent{position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 11px 0 40px;opacity:.08}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dash-wide{grid-column:1/-1}
+
+.mtg-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.mtg-item:last-child{border-bottom:none;padding-bottom:0}
+.mtg-time{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);min-width:42px;padding-top:2px}
+.mtg-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.mtg-body{flex:1;min-width:0}
+.mtg-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtg-meta{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.mtg-prep{font-size:11px;color:var(--text2);margin-top:5px;background:var(--bg3);padding:5px 8px;border-radius:5px;border-left:2px solid var(--accent);line-height:1.4}
+
+.task-row{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.task-row:last-child{border-bottom:none;padding-bottom:0}
+.prio-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.pd-h{background:var(--red)}
+.pd-m{background:var(--amber)}
+.pd-l{background:var(--green)}
+.task-row-body{flex:1;min-width:0}
+.task-row-title{font-size:12px;font-weight:500;line-height:1.4}
+.task-row-meta{font-size:10px;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== CALENDAR ===== */
+.cal-toolbar{display:flex;align-items:center;gap:10px;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.cal-month-label{font-size:15px;font-weight:600;letter-spacing:-.4px;min-width:130px}
+.cal-legend{display:flex;gap:14px;align-items:center;margin-left:16px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)}
+.leg-dot{width:7px;height:7px;border-radius:50%}
+.view-tabs{display:flex;gap:2px;background:var(--bg3);padding:3px;border-radius:var(--r);border:1px solid var(--border)}
+.view-tab{padding:4px 11px;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;color:var(--text3);background:transparent;transition:all .13s}
+.view-tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border2)}
+
+.cal-grid-wrap{flex:1;overflow:auto;padding:12px 16px}
+.cal-day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:1px}
+.cal-dh{font-size:9px;color:var(--text3);text-align:center;padding:6px 0;font-family:'DM Mono',monospace;letter-spacing:0.8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border)}
+.cal-cell{background:var(--bg2);min-height:90px;padding:6px;cursor:pointer;transition:background .1s;position:relative}
+.cal-cell:hover{background:var(--bg3)}
+.cal-cell.today{background:var(--accent-bg2)}
+.cal-cell.other-month{background:var(--bg)}
+.cal-cell.other-month .cal-date-num{color:var(--text4)}
+.cal-date-num{font-size:11px;font-weight:500;margin-bottom:3px}
+.cal-cell.today .cal-date-num{color:var(--accent-h);font-weight:700}
+.cal-ev{font-size:9px;padding:2px 5px;border-radius:3px;margin-bottom:2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'DM Mono',monospace;transition:opacity .1s}
+.cal-ev:hover{opacity:.8}
+.cev-f{background:rgba(124,110,247,.22);color:var(--accent-h);border-left:2px solid var(--accent)}
+.cev-ea{background:rgba(62,207,142,.18);color:var(--green);border-left:2px solid var(--green)}
+.cev-tr{background:rgba(245,158,11,.18);color:var(--amber);border-left:2px solid var(--amber)}
+.cev-p{background:rgba(244,114,182,.18);color:var(--pink);border-left:2px solid var(--pink)}
+.cev-int{background:rgba(56,189,248,.18);color:var(--blue);border-left:2px solid var(--blue)}
+.cal-more{font-size:9px;color:var(--text3);padding:1px 4px;cursor:pointer}
+
+/* ===== WEEK VIEW ===== */
+.week-grid{display:grid;grid-template-columns:50px repeat(7,1fr);min-width:700px}
+.week-time-col{display:flex;flex-direction:column}
+.week-day-hd{text-align:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.week-day-hd.today-hd{color:var(--accent-h)}
+.week-slot{height:44px;border-bottom:1px solid var(--border);position:relative;padding:2px 3px}
+.week-time-lbl{height:44px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;padding-top:2px;justify-content:flex-end;padding-right:8px;font-size:9px;color:var(--text4);font-family:'DM Mono',monospace}
+.week-event{position:absolute;left:2px;right:2px;border-radius:3px;font-size:9px;padding:2px 4px;overflow:hidden;cursor:pointer;font-family:'DM Mono',monospace;border-left:2px solid}
+.week-event:hover{opacity:.85}
+
+/* ===== KANBAN ===== */
+.kanban-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 28px;align-items:start}
+.kan-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);display:flex;flex-direction:column}
+.kan-hd{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.kan-col-title{font-size:10px;font-weight:600;letter-spacing:.8px;font-family:'DM Mono',monospace;color:var(--text2)}
+.kan-count{font-size:9px;background:var(--bg4);border:1px solid var(--border2);color:var(--text3);border-radius:9px;padding:1px 7px;margin-left:auto;font-family:'DM Mono',monospace}
+.kan-body{padding:10px;display:flex;flex-direction:column;gap:7px;min-height:60px}
+.task-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:11px;cursor:pointer;transition:border-color .13s}
+.task-card:hover{border-color:var(--border3)}
+.task-card.done-card{opacity:.5}
+.tc-title{font-size:12px;font-weight:500;line-height:1.4;margin-bottom:8px}
+.tc-title.strikethrough{text-decoration:line-through;color:var(--text3)}
+.tc-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tc-owner{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3)}
+.tc-due{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3)}
+.tc-due.overdue{color:var(--red)}
+.tc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tc-prog{margin-top:8px}
+.prog-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .3s}
+.prog-text{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px}
+
+/* ===== TRAVEL ===== */
+.trip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.trip-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s}
+.trip-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.trip-banner{height:78px;display:flex;align-items:flex-end;padding:11px;position:relative;overflow:hidden}
+.trip-dest-text{font-size:18px;font-weight:700;letter-spacing:-.6px;position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.trip-body{padding:12px}
+.trip-dates{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:5px;letter-spacing:.3px}
+.trip-purpose{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.4}
+.trip-footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trip-countdown{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-left:auto}
+
+.trip-detail-wrap{display:none}
+.trip-tabs-bar{display:flex;gap:2px;padding:0 28px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.trip-tab{padding:11px 16px;font-size:12px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .13s;font-weight:500}
+.trip-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.trip-tab:hover:not(.active){color:var(--text2)}
+.trip-tab-content{display:none;padding:22px 28px}
+.trip-tab-content.active{display:block;animation:fadeUp .18s ease}
+
+.itin-day{margin-bottom:20px}
+.itin-day-hd{font-size:9px;font-weight:600;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:1.2px;padding:7px 0;margin-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.itin-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.itin-item:last-child{border-bottom:none}
+.itin-time{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);min-width:44px;padding-top:1px}
+.itin-body{flex:1}
+.itin-title{font-size:12px;font-weight:500}
+.itin-loc{font-size:11px;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:4px}
+.itin-loc svg{width:10px;height:10px;stroke:currentColor;fill:none;flex-shrink:0}
+
+/* ===== DOCUMENTS ===== */
+.doc-search{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;margin-bottom:14px}
+.doc-search svg{width:14px;height:14px;stroke:var(--text3);fill:none;flex-shrink:0}
+.doc-search input{background:none;border:none;color:var(--text);font-size:13px;flex:1}
+.doc-search input::placeholder{color:var(--text4)}
+.folder-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.folder-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;transition:all .13s;background:var(--bg2);color:var(--text2);border:1px solid var(--border)}
+.folder-btn.active{background:var(--accent-bg);color:var(--accent-h);border-color:var(--accent)}
+.folder-btn:hover:not(.active){background:var(--bg3)}
+.folder-btn svg{width:12px;height:12px;stroke:currentColor;fill:none}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.doc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px;cursor:pointer;transition:all .13s;position:relative}
+.doc-card:hover{border-color:var(--border3);background:var(--bg3)}
+.doc-icon{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;margin-bottom:9px}
+.doc-icon svg{width:17px;height:17px;stroke:currentColor;fill:none}
+.doc-name{font-size:11px;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.doc-meta{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.doc-folder-tag{font-size:9px;padding:2px 6px;border-radius:4px;background:var(--bg4);color:var(--text3);border:1px solid var(--border);margin-top:5px;display:inline-block}
+
+/* ===== NOTIFICATIONS ===== */
+.notif-list{display:flex;flex-direction:column;gap:0}
+.notif-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.notif-icon-wrap{width:32px;height:32px;border-radius:var(--r);display:grid;place-items:center;flex-shrink:0}
+.notif-icon-wrap svg{width:15px;height:15px;stroke:currentColor;fill:none}
+.notif-body{flex:1}
+.notif-text{font-size:12px;line-height:1.5;color:var(--text2)}
+.notif-text strong{color:var(--text);font-weight:500}
+.notif-time{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px}
+.notif-unread-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:5px}
+
+/* ===== AI SUMMARY ===== */
+.ai-box{background:var(--accent-bg2);border:1px solid rgba(124,110,247,.2);border-radius:var(--r2);padding:14px;margin-top:12px}
+.ai-hd{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;color:var(--accent-h);font-family:'DM Mono',monospace;letter-spacing:.5px;margin-bottom:8px}
+.ai-hd svg{width:13px;height:13px;stroke:currentColor;fill:none}
+.ai-content{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ===== EVENT DETAIL PANEL ===== */
+.ev-panel{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--bg2);border-left:1px solid var(--border);z-index:50;transform:translateX(100%);transition:transform .22s;overflow-y:auto;display:flex;flex-direction:column}
+.ev-panel.open{transform:translateX(0)}
+.ev-panel-hd{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;flex-shrink:0}
+.ev-panel-close{width:26px;height:26px;border-radius:5px;background:var(--bg3);border:1px solid var(--border);display:grid;place-items:center;color:var(--text3);flex-shrink:0}
+.ev-panel-close svg{width:12px;height:12px;stroke:currentColor;fill:none}
+.ev-panel-body{padding:16px;flex:1}
+.ev-field{margin-bottom:14px}
+.ev-field-lbl{font-size:9px;color:var(--text3);letter-spacing:1px;font-family:'DM Mono',monospace;font-weight:600;margin-bottom:5px}
+.ev-field-val{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:22px;right:22px;width:42px;height:42px;background:var(--accent);border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:40;box-shadow:0 4px 18px rgba(124,110,247,.45);transition:all .18s}
+.fab:hover{background:var(--accent-h);transform:scale(1.06)}
+.fab svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5}
+
+/* ===== PROGRESS ===== */
+.progress-wrap{margin-top:10px}
+.progress-bar-full{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .4s}
+.progress-label{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:4px}
+
+/* ===== EMPTY STATES ===== */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state svg{width:36px;height:36px;stroke:var(--text4);fill:none;margin:0 auto 12px;display:block}
+.empty-state p{font-size:13px;margin-bottom:12px}
+
+/* ===== TOOLTIPS / MISC ===== */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.dot-sep{color:var(--text4)}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.linked-doc-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);padding:5px 0}
+.linked-doc-row svg{width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0}
+.linked-task-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);padding:4px 0}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .app{grid-template-columns:56px 1fr}
+  .logo-wordmark,.user-info,.role-chip,.nav-section-label,.nav-item span.nav-txt{display:none}
+  .nav-item{justify-content:center;padding:8px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .kanban-wrap{grid-template-columns:1fr;overflow-x:auto}
+  .page-body{padding:14px}
+  .topbar{padding:0 14px}
+  .cal-legend{display:none}
+}
+@media(max-width:600px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .modal{width:95vw}
+  .ev-panel{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== EVENT SIDE PANEL ===== -->
+<div class="ev-panel" id="evPanel">
+  <div class="ev-panel-hd">
+    <div style="flex:1">
+      <div id="evPanelTitle" style="font-size:15px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px"></div>
+      <div id="evPanelBadges" class="chip-row"></div>
+    </div>
+    <button class="ev-panel-close" onclick="closeEvPanel()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="ev-panel-body" id="evPanelBody"></div>
+</div>
+
+<!-- ===== QUICK ADD MODAL ===== -->
+<div class="modal-overlay" id="quickAddModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <div class="modal-title">Quick Add</div>
+        <div class="modal-sub">Create a task, event, or note instantly</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('quickAddModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" id="qaType" onchange="toggleQAFields()">
+        <option value="task">Task / Follow-up</option>
+        <option value="event">Calendar Event</option>
+        <option value="note">Note</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description / Title</label>
+      <textarea class="form-input" id="qaDesc" rows="2" placeholder="What needs to be done?"></textarea>
+    </div>
+    <div id="qaTaskFields">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Owner</label>
+          <select class="form-input" id="qaOwner">
+            <option value="Founder">Founder</option>
+            <option value="EA">EA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-input" id="qaPriority">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input type="date" class="form-input" id="qaDue">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tag / Category</label>
+          <input type="text" class="form-input" id="qaTag" placeholder="e.g. Fundraising, Legal">
+        </div>
+      </div>
+    </div>
+    <div id="qaEventFields" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" id="qaEvDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-input" id="qaEvTime">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          <select class="form-input" id="qaEvDur">
+            <option>30 min</option><option>45 min</option><option selected>1 hour</option>
+            <option>1.5 hours</option><option>2 hours</option><option>All day</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-input" id="qaEvType">
+            <option value="internal">Internal</option>
+            <option value="external">External Meeting</option>
+            <option value="travel">Travel Day</option>
+            <option value="personal">Personal</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Attendees</label>
+        <input type="text" class="form-input" id="qaEvAttend" placeholder="Names or emails, comma separated">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prep Notes</label>
+        <textarea class="form-input" id="qaEvPrep" rows="2" placeholder="What needs to be prepared?"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('quickAddModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuickAdd()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NEW TRIP MODAL ===== -->
+<div class="modal-overlay" id="newTripModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-title">New Trip</div><div class="modal-sub">Create a travel itinerary</div></div>
+      <button class="modal-close" onclick="closeModal('newTripModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Destination</label>
+      <input type="text" class="form-input" id="tripDest" placeholder="e.g. Singapore 🇸🇬">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Purpose</label>
+      <input type="text" class="form-input" id="tripPurpose" placeholder="e.g. Investor roadshow + keynote">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Departure Date</label>
+        <input type="date" class="form-input" id="tripStart">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Return Date</label>
+        <input type="date" class="form-input" id="tripEnd">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color Theme</label>
+      <select class="form-input" id="tripColor">
+        <option value="blue">Ocean Blue</option>
+        <option value="purple">Deep Purple</option>
+        <option value="green">Emerald</option>
+        <option value="amber">Amber</option>
+        <option value="red">Coral</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('newTripModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewTrip()">Create Trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TASK DETAIL MODAL ===== -->
+<div class="modal-overlay" id="taskDetailModal">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <div><div class="modal-title" id="tdTitle">Task Detail</div><div class="modal-sub" id="tdSub"></div></div>
+      <button class="modal-close" onclick="closeModal('taskDetailModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div id="tdBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="tdDeleteBtn">Delete Task</button>
+      <button class="btn btn-ghost" onclick="closeModal('taskDetailModal')">Close</button>
+      <button class="btn btn-primary" id="tdMoveBtn">Move to Next Stage</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NEW EVENT MODAL ===== -->
+<div class="modal-overlay" id="newEventModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-title">New Calendar Event</div><div class="modal-sub">Add to unified calendar</div></div>
+      <button class="modal-close" onclick="closeModal('newEventModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Title</label>
+      <input type="text" class="form-input" id="nevTitle" placeholder="e.g. Board Review">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="nevDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time</label>
+        <input type="time" class="form-input" id="nevTime">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <select class="form-input" id="nevDur">
+          <option>30 min</option><option>45 min</option><option selected>1 hour</option>
+          <option>1.5 hours</option><option>2 hours</option><option>All day</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Calendar</label>
+        <select class="form-input" id="nevCal">
+          <option value="f">Founder</option>
+          <option value="ea">EA</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Type</label>
+      <select class="form-input" id="nevType">
+        <option value="external">External Meeting</option>
+        <option value="internal">Internal</option>
+        <option value="travel">Travel Day</option>
+        <option value="personal">Personal</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Attendees</label>
+      <input type="text" class="form-input" id="nevAttend" placeholder="Names, comma separated">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Agenda</label>
+      <textarea class="form-input" id="nevAgenda" rows="2" placeholder="Meeting agenda points"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prep Notes (EA)</label>
+      <textarea class="form-input" id="nevPrep" rows="2" placeholder="What needs to be prepared?"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('newEventModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== UPLOAD DOC MODAL ===== -->
+<div class="modal-overlay" id="uploadDocModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-title">Upload Document</div><div class="modal-sub">Add to Document Vault</div></div>
+      <button class="modal-close" onclick="closeModal('uploadDocModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Document Name</label>
+      <input type="text" class="form-input" id="docName" placeholder="filename.pdf">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Folder</label>
+      <select class="form-input" id="docFolder">
+        <option value="General">General</option>
+        <option value="Trip">Trip</option>
+        <option value="Meeting">Meeting</option>
+        <option value="Project">Project</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">File Type</label>
+        <select class="form-input" id="docType">
+          <option value="pdf">PDF</option>
+          <option value="docx">Word Doc</option>
+          <option value="xlsx">Spreadsheet</option>
+          <option value="img">Image</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <input type="text" class="form-input" id="docTags" placeholder="visa, contract, …">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-input" id="docNotes" rows="2" placeholder="Optional description"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('uploadDocModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDoc()">Add Document</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AI SUMMARY MODAL ===== -->
+<div class="modal-overlay" id="aiModal">
+  <div class="modal modal-lg">
+    <div class="modal-hd">
+      <div><div class="modal-title">✦ AI Meeting Summary</div><div class="modal-sub">Paste transcript to extract summary + action items</div></div>
+      <button class="modal-close" onclick="closeModal('aiModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Meeting Transcript</label>
+      <textarea class="form-input" id="aiTranscript" rows="7" placeholder="Paste your meeting transcript here…"></textarea>
+    </div>
+    <div id="aiResult" style="display:none"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('aiModal')">Close</button>
+      <button class="btn btn-primary" onclick="runAISummary()">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Generate Summary
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIRM DELETE MODAL ===== -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="width:360px">
+    <div class="modal-title" style="margin-bottom:8px" id="confirmTitle">Confirm Delete</div>
+    <div class="modal-sub" id="confirmMsg">Are you sure? This cannot be undone.</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="logo-wordmark">
+      <div class="logo-name">ExecHub</div>
+      <div class="logo-tag">WORKSPACE</div>
+    </div>
+  </div>
+
+  <div class="user-switch" onclick="switchUser()" title="Switch role">
+    <div class="avatar av-f" id="sideAvatar">AM</div>
+    <div class="user-info">
+      <div class="user-name-s" id="sideName">Arjun Mehta</div>
+      <div class="user-role-s" id="sideRole">Founder</div>
+    </div>
+    <div class="role-chip rc-f" id="sideChip"><span class="nav-txt">Founder</span></div>
+  </div>
+
+  <nav class="nav-scroll">
+    <div class="nav-section-label">WORKSPACE</div>
+    <div class="nav-item active" onclick="nav('dashboard')" id="nav-dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="nav-txt">Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="nav('calendar')" id="nav-calendar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="nav-txt">Calendar</span>
+    </div>
+    <div class="nav-item" onclick="nav('tasks')" id="nav-tasks">
+      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="nav-txt">Follow-ups</span>
+      <span class="nav-badge" id="taskBadge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="nav('travel')" id="nav-travel">
+      <svg viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 2 16.5 3.5L13 7 4.8 5.2l-1.1 1.1 7.5 3.2-2.7 2.7-2.6-.6-.7.7 3.3 2.3 2.3 3.3.7-.7-.6-2.6 2.7-2.7 3.2 7.5z"/></svg>
+      <span class="nav-txt">Travel Hub</span>
+    </div>
+    <div class="nav-item" onclick="nav('docs')" id="nav-docs">
+      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span class="nav-txt">Documents</span>
+    </div>
+    <div class="nav-section-label">TOOLS</div>
+    <div class="nav-item" onclick="nav('notifications')" id="nav-notifications">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="nav-txt">Notifications</span>
+      <span class="nav-badge amber" id="notifBadge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="openModal('aiModal')">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span class="nav-txt">AI Summary</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="notif-trigger" onclick="nav('notifications')">
+      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="nav-txt">Notifications</span>
+      <div class="notif-dot" id="notifDot"></div>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN AREA -->
+<div class="main-area">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-sub" id="topbarSub">Sunday, May 10, 2026</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost btn-sm" onclick="openModal('aiModal')">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      AI Summary
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('quickAddModal')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Quick Add
+    </button>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="page-wrap">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-body">
+    <div class="stat-grid" id="dashStats"></div>
+    <div class="dash-grid">
+      <div class="card" id="todayMeetings">
+        <div class="card-hd"><div class="card-title">TODAY'S SCHEDULE</div><button class="btn btn-ghost btn-xs" onclick="nav('calendar')">View →</button></div>
+        <div id="todayMtgList"></div>
+      </div>
+      <div class="card" id="priorityTasks">
+        <div class="card-hd"><div class="card-title">PRIORITY FOLLOW-UPS</div><button class="btn btn-ghost btn-xs" onclick="nav('tasks')">View Board →</button></div>
+        <div id="priorityTaskList"></div>
+      </div>
+      <div class="card" id="nextTripCard">
+        <div class="card-hd"><div class="card-title">NEXT TRIP</div><button class="btn btn-ghost btn-xs" onclick="nav('travel')">View All →</button></div>
+        <div id="nextTripContent"></div>
+      </div>
+      <div class="card" id="recentDocsCard">
+        <div class="card-hd"><div class="card-title">RECENT DOCUMENTS</div><button class="btn btn-ghost btn-xs" onclick="nav('docs')">View Vault →</button></div>
+        <div id="recentDocsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-calendar">
+  <div class="cal-toolbar" style="flex-shrink:0">
+    <button class="btn btn-ghost btn-sm" onclick="calNav(-1)">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="cal-month-label" id="calMonthLabel">May 2026</div>
+    <button class="btn btn-ghost btn-sm" onclick="calNav(1)">
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="goToday()">Today</button>
+    <div class="cal-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>Founder</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>EA</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Travel</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--pink)"></div>Personal</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>Internal</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <div class="view-tabs">
+        <div class="view-tab active" onclick="setCalView('month',this)">Month</div>
+        <div class="view-tab" onclick="setCalView('week',this)">Week</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('newEventModal')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Event
+      </button>
+    </div>
+  </div>
+  <div class="cal-grid-wrap">
+    <div id="calMonthView">
+      <div class="cal-day-headers">
+        <div class="cal-dh">SUN</div><div class="cal-dh">MON</div><div class="cal-dh">TUE</div>
+        <div class="cal-dh">WED</div><div class="cal-dh">THU</div><div class="cal-dh">FRI</div><div class="cal-dh">SAT</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div id="calWeekView" style="display:none;overflow-x:auto"></div>
+  </div>
+</div>
+
+<!-- TASKS / KANBAN -->
+<div class="page" id="page-tasks">
+  <div class="topbar" style="position:sticky;top:0;z-index:10;height:48px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-sm" onclick="filterTasks('all')" id="tf-all">All</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterTasks('Founder')" id="tf-Founder">Founder</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterTasks('EA')" id="tf-EA">EA</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterTasks('overdue')" id="tf-overdue">Overdue</button>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="openModal('quickAddModal')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Task
+      </button>
+    </div>
+  </div>
+  <div class="kanban-wrap" id="kanbanWrap"></div>
+</div>
+
+<!-- TRAVEL -->
+<div class="page" id="page-travel">
+  <div id="travelListView">
+    <div class="topbar" style="height:48px">
+      <div></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('newTripModal')">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Trip
+        </button>
+      </div>
+    </div>
+    <div class="page-body" id="travelListBody"></div>
+  </div>
+  <div id="travelDetailView" style="display:none">
+    <div class="topbar" style="height:48px">
+      <button class="btn btn-ghost btn-sm" onclick="closeTripDetail()">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        All Trips
+      </button>
+      <div id="tripDetailBadges" class="topbar-actions"></div>
+    </div>
+    <div id="tripDetailContent"></div>
+  </div>
+</div>
+
+<!-- DOCUMENTS -->
+<div class="page" id="page-docs">
+  <div class="topbar" style="height:48px">
+    <div></div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="openModal('uploadDocModal')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Upload Doc
+      </button>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="doc-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search by filename or tag…" id="docSearch" oninput="renderDocs()">
+    </div>
+    <div class="folder-row" id="folderRow"></div>
+    <div class="doc-grid" id="docGrid"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="page" id="page-notifications">
+  <div class="page-body">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:13px;color:var(--text3)" id="notifCount">Loading…</div>
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="notif-list" id="notifList"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">REMINDER SCHEDULE</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px;background:var(--bg3);border-radius:var(--r)">
+          <span style="color:var(--text2)">📅  Monday Weekly Digest</span><span class="badge b-green">8:00 AM every Monday</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px;background:var(--bg3);border-radius:var(--r)">
+          <span style="color:var(--text2)">✈️  Trip departure reminders</span><span class="badge b-amber">7 days + 1 day before</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px;background:var(--bg3);border-radius:var(--r)">
+          <span style="color:var(--text2)">⚡  Task overdue alerts</span><span class="badge b-red">24h before + on overdue</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px;background:var(--bg3);border-radius:var(--r)">
+          <span style="color:var(--text2)">📋  Meeting prep reminders</span><span class="badge b-purple">Night before meetings</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page-wrap -->
+</div><!-- /main-area -->
+</div><!-- /app -->
+
+<!-- FAB -->
+<div class="fab" onclick="openModal('quickAddModal')" title="Quick Add">
+  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+const TODAY = new Date(2026, 4, 10); // May 10 2026
+
+const USERS = [
+  {init:'AM',name:'Arjun Mehta',role:'Founder',avClass:'av-f',chipClass:'rc-f'},
+  {init:'SC',name:'Sarah Chen',  role:'EA',     avClass:'av-ea',chipClass:'rc-ea'}
+];
+let currentUser = 0;
+
+// Default data
+const DEFAULT_EVENTS = [
+  {id:1,title:'Investor Sync — Sequoia',date:'2026-05-10',time:'09:00',dur:'45 min',cal:'f',type:'external',attendees:'Partner, Sarah Chen',agenda:'Q1 review, Series B update',prep:'Updated ARR deck, send 24h before',docs:[],tasks:[]},
+  {id:2,title:'Team Stand-up',date:'2026-05-10',time:'11:00',dur:'30 min',cal:'ea',type:'internal',attendees:'Full team',agenda:'Status updates, blockers',prep:'',docs:[],tasks:[]},
+  {id:3,title:'Product Review — Q2 Roadmap',date:'2026-05-10',time:'14:00',dur:'90 min',cal:'f',type:'internal',attendees:'PM, Eng Leads, Design',agenda:'Sprint review, Q2 priorities',prep:'Jira board, wireframes from Figma',docs:[],tasks:[]},
+  {id:4,title:'Family Dinner',date:'2026-05-10',time:'18:30',dur:'2 hours',cal:'f',type:'personal',attendees:'Family',agenda:'',prep:'',docs:[],tasks:[]},
+  {id:5,title:'Board Review',date:'2026-05-12',time:'10:00',dur:'90 min',cal:'f',type:'external',attendees:'Board (×5), Sarah Chen',agenda:'Q1 performance, fundraising, hiring plan',prep:'Send slides 24h prior, confirm catering, print backup copies',docs:[1,2],tasks:[1,2]},
+  {id:6,title:'Team OKR Planning',date:'2026-05-13',time:'13:00',dur:'2 hours',cal:'f',type:'internal',attendees:'Leadership team',agenda:'Set Q2 OKRs',prep:'',docs:[],tasks:[]},
+  {id:7,title:'1:1 with Arjun',date:'2026-05-14',time:'11:00',dur:'1 hour',cal:'ea',type:'internal',attendees:'Arjun Mehta',agenda:'Weekly sync',prep:'Prep action items list',docs:[],tasks:[]},
+  {id:8,title:'Fly to Singapore ✈️',date:'2026-05-16',time:'06:00',dur:'All day',cal:'f',type:'travel',attendees:'Arjun Mehta',agenda:'',prep:'Check in online, lounge access',docs:[3],tasks:[]},
+  {id:9,title:'Temasek Holdings Meeting',date:'2026-05-17',time:'09:00',dur:'90 min',cal:'f',type:'external',attendees:'Temasek team, Arjun',agenda:'Company overview, market, ask',prep:'Series B deck v3',docs:[],tasks:[]},
+  {id:10,title:'GIC Private Limited',date:'2026-05-17',time:'14:30',dur:'90 min',cal:'f',type:'external',attendees:'GIC Partners',agenda:'SEA expansion plans',prep:'',docs:[],tasks:[]},
+  {id:11,title:'SWITCH Keynote',date:'2026-05-18',time:'15:00',dur:'45 min',cal:'f',type:'external',attendees:'Public audience',agenda:'Future of AI-Driven Finance',prep:'A/V check at 14:00, slides final',docs:[],tasks:[]},
+  {id:12,title:'Family Day',date:'2026-05-25',time:'10:00',dur:'All day',cal:'f',type:'personal',attendees:'Family',agenda:'',prep:'',docs:[],tasks:[]},
+];
+
+const DEFAULT_TASKS = [
+  {id:1,title:'Prepare Series B investor memo with updated cap table',owner:'Founder',priority:'High',due:'2026-05-15',status:'todo',tag:'Fundraising',linked:'',progress:0,notes:''},
+  {id:2,title:'Book hotel for Tokyo trip — 3 nights preferred options',owner:'EA',priority:'Medium',due:'2026-05-14',status:'todo',tag:'Travel',linked:'',progress:0,notes:''},
+  {id:3,title:'Draft weekly digest template for Monday automation',owner:'EA',priority:'Low',due:'2026-05-16',status:'todo',tag:'',linked:'',progress:0,notes:''},
+  {id:4,title:'Sign employment contracts — 3 pending new hires',owner:'Founder',priority:'High',due:'2026-05-07',status:'todo',tag:'Legal',linked:'',progress:0,notes:'Overdue — urgent'},
+  {id:5,title:'Singapore visa clearance documentation',owner:'Founder',priority:'High',due:'2026-05-12',status:'inprogress',tag:'Travel',linked:'',progress:70,notes:'Submitted, awaiting approval'},
+  {id:6,title:'Update investor CRM — post Sequoia call notes',owner:'EA',priority:'Medium',due:'2026-05-13',status:'inprogress',tag:'Fundraising',linked:'',progress:30,notes:''},
+  {id:7,title:'Book Singapore flights — Business class',owner:'EA',priority:'High',due:'2026-05-05',status:'done',tag:'Travel',linked:'',progress:100,notes:''},
+  {id:8,title:'Prepare Q1 board presentation slides',owner:'EA',priority:'High',due:'2026-05-09',status:'done',tag:'Board',linked:'',progress:100,notes:''},
+  {id:9,title:'Send NDA to potential partnership — Stripe',owner:'Founder',priority:'Medium',due:'2026-05-06',status:'done',tag:'Legal',linked:'',progress:100,notes:''},
+];
+
+const TRIP_COLORS = {
+  blue:'linear-gradient(135deg,#0f172a,#1e3a5f)',
+  purple:'linear-gradient(135deg,#1a0a2e,#3d1a6e)',
+  green:'linear-gradient(135deg,#0d1f0d,#1a3a1a)',
+  amber:'linear-gradient(135deg,#1f140a,#3a2a08)',
+  red:'linear-gradient(135deg,#1f0a0a,#3a1010)',
+};
+const DEFAULT_TRIPS = [
+  {id:1,dest:'Singapore 🇸🇬',start:'2026-05-16',end:'2026-05-20',purpose:'Series B investor roadshow + SWITCH conference keynote',color:'blue',status:'upcoming',
+   docs:[3,4,5,6],
+   itinerary:[
+     {day:'2026-05-16',items:[{time:'06:00',title:'Depart — SQ 607 Business Class',loc:'Incheon Airport T1'},{time:'11:30',title:'Arrive Changi Airport',loc:'Terminal 3 · Car arranged'},{time:'14:00',title:'Check-in: Mandarin Oriental',loc:'Marina Bay'}]},
+     {day:'2026-05-17',items:[{time:'09:00',title:'Temasek Holdings — Initial Meeting',loc:'60B Orchard Road'},{time:'14:30',title:'GIC Private Limited',loc:'168 Robinson Road'}]},
+     {day:'2026-05-18',items:[{time:'09:00',title:'SWITCH Conf — Registration',loc:'Marina Bay Sands'},{time:'15:00',title:'Keynote: AI-Driven Finance',loc:'Hall C · 45 min'}]},
+     {day:'2026-05-19',items:[{time:'09:30',title:'LP Breakfast Meeting',loc:'Raffles Hotel'},{time:'19:00',title:'Dinner w/ SoftBank SG team',loc:'Odette Restaurant'}]},
+     {day:'2026-05-20',items:[{time:'11:00',title:'Check-out & Depart',loc:'Changi T3'},{time:'16:30',title:'Arrive Seoul',loc:'Incheon T1'}]},
+   ],
+   notes:'Local SIM: Singtel\nEmergency: Marcus Tan +65 9123 4567\nDietary: Arjun is vegetarian — inform all restaurants\nHotel breakfast included\nVisa status: PENDING',
+   meetings:[9,10,11]
+  },
+  {id:2,dest:'Tokyo 🇯🇵',start:'2026-06-08',end:'2026-06-12',purpose:'Partnership meetings + SoftBank pitch',color:'purple',status:'upcoming',docs:[],itinerary:[],notes:'',meetings:[]},
+  {id:3,dest:'San Francisco 🇺🇸',start:'2026-04-22',end:'2026-04-24',purpose:'YC Alumni Summit + VC meetings',color:'green',status:'completed',docs:[],itinerary:[],notes:'',meetings:[]},
+];
+
+const DEFAULT_DOCS = [
+  {id:1,name:'Board_Deck_May2026.pdf',folder:'Meeting',type:'pdf',date:'2026-05-10',size:'8.4 MB',tags:'board,deck',notes:'',linked:''},
+  {id:2,name:'Q1_Metrics_Summary.xlsx',folder:'Meeting',type:'xlsx',date:'2026-05-09',size:'1.8 MB',tags:'q1,metrics',notes:'',linked:''},
+  {id:3,name:'Flight_Tickets_SQ607.pdf',folder:'Trip',type:'pdf',date:'2026-05-05',size:'1.2 MB',tags:'singapore,flight',notes:'Confirmed',linked:''},
+  {id:4,name:'Hotel_Mandarin_Voucher.pdf',folder:'Trip',type:'pdf',date:'2026-05-06',size:'0.8 MB',tags:'singapore,hotel',notes:'Confirmed',linked:''},
+  {id:5,name:'SG_Visa_Application.pdf',folder:'Trip',type:'pdf',date:'2026-05-08',size:'2.1 MB',tags:'singapore,visa',notes:'Pending approval',linked:''},
+  {id:6,name:'Ground_Transport_SG.pdf',folder:'Trip',type:'pdf',date:'2026-05-07',size:'0.3 MB',tags:'singapore,transport',notes:'Confirmed',linked:''},
+  {id:7,name:'Employment_Contract_v2.docx',folder:'Project',type:'docx',date:'2026-05-08',size:'340 KB',tags:'legal,contracts',notes:'',linked:''},
+  {id:8,name:'Series_B_Investment_Memo.pdf',folder:'Project',type:'pdf',date:'2026-05-03',size:'5.2 MB',tags:'fundraising,series-b',notes:'',linked:''},
+  {id:9,name:'NDA_Stripe_Partnership.docx',folder:'Project',type:'docx',date:'2026-04-28',size:'180 KB',tags:'legal,nda,stripe',notes:'',linked:''},
+];
+
+const DEFAULT_NOTIFS = [
+  {id:1,type:'overdue',title:'Overdue task',text:'<strong>"Sign employment contracts"</strong> was due May 7. Assigned to Arjun.',time:'Today, 09:00',read:false,icon:'alert'},
+  {id:2,type:'trip',title:'Trip reminder',text:'<strong>Singapore trip</strong> departs in 6 days (May 16). Visa still pending.',time:'Today, 08:00',read:false,icon:'plane'},
+  {id:3,type:'meeting',title:'Meeting tomorrow',text:'<strong>Board Review</strong> on May 12 at 10:00 AM. Prep notes updated.',time:'Yesterday, 18:00',read:false,icon:'calendar'},
+  {id:4,type:'task',title:'Task completed',text:'Sarah marked <strong>"Q1 board presentation slides"</strong> as done.',time:'Yesterday, 14:30',read:true,icon:'check'},
+  {id:5,type:'doc',title:'Document uploaded',text:'<strong>SG_Visa_Application.pdf</strong> added to Singapore trip by Sarah Chen.',time:'May 8, 11:20',read:true,icon:'file'},
+  {id:6,type:'reminder',title:'Weekly digest',text:'Open follow-ups this week: <strong>7 tasks</strong> across both users. 3 overdue.',time:'May 6 (Monday), 08:00',read:true,icon:'bell'},
+];
+
+// Load from localStorage or use defaults
+function loadState() {
+  try {
+    const s = localStorage.getItem('exechub_state');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return null;
+}
+function saveState() {
+  try {
+    localStorage.setItem('exechub_state', JSON.stringify({events,tasks,trips,docs,notifs,nextId}));
+  } catch(e){}
+}
+
+let loaded = loadState();
+let events  = loaded?.events  || JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+let tasks   = loaded?.tasks   || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let trips   = loaded?.trips   || JSON.parse(JSON.stringify(DEFAULT_TRIPS));
+let docs    = loaded?.docs    || JSON.parse(JSON.stringify(DEFAULT_DOCS));
+let notifs  = loaded?.notifs  || JSON.parse(JSON.stringify(DEFAULT_NOTIFS));
+let nextId  = loaded?.nextId  || 100;
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+const PAGE_TITLES = {dashboard:'Dashboard',calendar:'Calendar',tasks:'Follow-ups & Tasks',travel:'Travel Hub',docs:'Document Vault',notifications:'Notifications'};
+let currentPage = 'dashboard';
+
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const ni = document.getElementById('nav-'+page);
+  if (ni) ni.classList.add('active');
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[page] || page;
+  currentPage = page;
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'calendar') renderCalendar();
+  else if (page === 'tasks') renderKanban();
+  else if (page === 'travel') renderTravel();
+  else if (page === 'docs') renderDocs();
+  else if (page === 'notifications') renderNotifications();
+}
+
+// ============================================================
+//  USER SWITCH
+// ============================================================
+function switchUser() {
+  currentUser = 1 - currentUser;
+  const u = USERS[currentUser];
+  const av = document.getElementById('sideAvatar');
+  av.textContent = u.init;
+  av.className = 'avatar ' + u.avClass;
+  document.getElementById('sideName').textContent = u.name;
+  document.getElementById('sideRole').textContent = u.role;
+  const chip = document.getElementById('sideChip');
+  chip.className = 'role-chip ' + u.chipClass;
+  chip.innerHTML = `<span class="nav-txt">${u.role}</span>`;
+  renderPage(currentPage);
+}
+
+function userLabel(owner) {
+  return owner === 'Founder' ? USERS[0] : USERS[1];
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ============================================================
+//  QUICK ADD
+// ============================================================
+function toggleQAFields() {
+  const type = document.getElementById('qaType').value;
+  document.getElementById('qaTaskFields').style.display = type === 'event' ? 'none' : 'block';
+  document.getElementById('qaEventFields').style.display = type === 'event' ? 'block' : 'none';
+}
+
+function saveQuickAdd() {
+  const type = document.getElementById('qaType').value;
+  const desc = document.getElementById('qaDesc').value.trim();
+  if (!desc) { alert('Please add a description.'); return; }
+
+  if (type === 'event') {
+    const ev = {
+      id: ++nextId,
+      title: desc,
+      date: document.getElementById('qaEvDate').value || fmtDate(TODAY),
+      time: document.getElementById('qaEvTime').value || '09:00',
+      dur: document.getElementById('qaEvDur').value,
+      cal: document.getElementById('qaEvType').value === 'personal' ? 'f' : 'f',
+      type: document.getElementById('qaEvType').value,
+      attendees: document.getElementById('qaEvAttend').value,
+      agenda: '',
+      prep: document.getElementById('qaEvPrep').value,
+      docs: [], tasks: []
+    };
+    events.push(ev);
+    addNotif('calendar','New event added',`<strong>${desc}</strong> scheduled for ${ev.date}`);
+  } else {
+    const task = {
+      id: ++nextId,
+      title: desc,
+      owner: document.getElementById('qaOwner').value,
+      priority: document.getElementById('qaPriority').value,
+      due: document.getElementById('qaDue').value || '',
+      status: 'todo',
+      tag: document.getElementById('qaTag').value,
+      linked: '',
+      progress: 0,
+      notes: type === 'note' ? desc : ''
+    };
+    tasks.push(task);
+    addNotif('task','Task added',`<strong>${desc}</strong> assigned to ${task.owner}`);
+  }
+  saveState();
+  updateBadges();
+  closeModal('quickAddModal');
+  // reset
+  document.getElementById('qaDesc').value = '';
+  document.getElementById('qaTag').value = '';
+  document.getElementById('qaDue').value = '';
+  if (currentPage === 'tasks') renderKanban();
+  if (currentPage === 'calendar') renderCalendar();
+  if (currentPage === 'dashboard') renderDashboard();
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const today = fmtDate(TODAY);
+  const todayEvs = events.filter(e => e.date === today).sort((a,b) => a.time.localeCompare(b.time));
+  const openTasks = tasks.filter(t => t.status !== 'done');
+  const overdueTasks = openTasks.filter(t => t.due && t.due < today);
+  const upcomingTrips = trips.filter(t => t.status !== 'completed').sort((a,b) => a.start.localeCompare(b.start));
+
+  // Stat cards
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent-h)">${todayEvs.length}</div>
+      <div class="stat-lbl">TODAY'S MEETINGS</div>
+      <div class="stat-note">Starts at ${todayEvs[0]?.time || 'N/A'}</div>
+      <div class="stat-accent" style="background:var(--accent)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--red)">${overdueTasks.length}</div>
+      <div class="stat-lbl">OVERDUE TASKS</div>
+      <div class="stat-note">${openTasks.length} total open</div>
+      <div class="stat-accent" style="background:var(--red)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--amber)">${openTasks.length}</div>
+      <div class="stat-lbl">OPEN FOLLOW-UPS</div>
+      <div class="stat-note">${tasks.filter(t=>t.status==='inprogress').length} in progress</div>
+      <div class="stat-accent" style="background:var(--amber)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--green)">${upcomingTrips.length}</div>
+      <div class="stat-lbl">UPCOMING TRIPS</div>
+      <div class="stat-note">${upcomingTrips[0] ? 'Next: '+upcomingTrips[0].dest.split(' ')[0] : 'None scheduled'}</div>
+      <div class="stat-accent" style="background:var(--green)"></div>
+    </div>
+  `;
+
+  // Today's meetings
+  const typeColor = {external:'var(--accent)',internal:'var(--blue)',travel:'var(--amber)',personal:'var(--pink)'};
+  const typeLabel = {external:'External',internal:'Internal',travel:'Travel',personal:'Personal'};
+  const typeBC = {external:'b-purple',internal:'b-blue',travel:'b-amber',personal:'b-pink'};
+  document.getElementById('todayMtgList').innerHTML = todayEvs.length ? todayEvs.map(ev => `
+    <div class="mtg-item" style="cursor:pointer" onclick="showEvPanel(${ev.id})">
+      <div class="mtg-time">${ev.time}</div>
+      <div class="mtg-dot" style="background:${typeColor[ev.type]||'var(--accent)'}"></div>
+      <div class="mtg-body">
+        <div class="mtg-title">${ev.title}</div>
+        <div class="mtg-meta">
+          <span class="badge ${typeBC[ev.type]||'b-purple'}">${typeLabel[ev.type]||ev.type}</span>
+          <span style="font-size:10px;color:var(--text3)">${ev.dur}</span>
+          ${ev.attendees ? `<span style="font-size:10px;color:var(--text3)">${ev.attendees.split(',').length} attendee${ev.attendees.split(',').length>1?'s':''}</span>` : ''}
+        </div>
+        ${ev.prep ? `<div class="mtg-prep">📋 ${ev.prep}</div>` : ''}
+      </div>
+    </div>`).join('') : '<div class="empty-state"><p>No meetings today</p><button class="btn btn-ghost btn-sm" onclick="openModal(\'newEventModal\')">Add Event</button></div>';
+
+  // Priority tasks
+  const priTasks = [...overdueTasks, ...openTasks.filter(t => !overdueTasks.includes(t) && t.priority==='High')].slice(0,5);
+  document.getElementById('priorityTaskList').innerHTML = priTasks.length ? priTasks.map(t => {
+    const over = t.due && t.due < today;
+    return `<div class="task-row" style="cursor:pointer" onclick="openTaskDetail(${t.id})">
+      <div class="prio-dot ${t.priority==='High'?'pd-h':t.priority==='Medium'?'pd-m':'pd-l'}"></div>
+      <div class="task-row-body">
+        <div class="task-row-title">${t.title}</div>
+        <div class="task-row-meta">
+          ${over?`<span class="badge b-red">OVERDUE</span>`:`<span class="badge b-amber">DUE SOON</span>`}
+          <span>Due ${t.due||'—'}</span>
+          <span>Owner: ${t.owner}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="font-size:12px;color:var(--text3);padding:12px 0;text-align:center">No overdue or high-priority tasks 🎉</div>';
+
+  // Next trip
+  const nextTrip = upcomingTrips[0];
+  if (nextTrip) {
+    const days = Math.ceil((new Date(nextTrip.start) - TODAY) / 86400000);
+    const tripDocs = docs.filter(d => nextTrip.docs.includes(d.id));
+    document.getElementById('nextTripContent').innerHTML = `
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="background:var(--blue-bg);border-radius:var(--r2);padding:12px 16px;text-align:center;flex-shrink:0">
+          <div style="font-size:26px;font-weight:700;color:var(--blue);letter-spacing:-1.5px;line-height:1">${Math.max(0,days)}</div>
+          <div style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px">DAYS</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:16px;font-weight:700;letter-spacing:-.5px;margin-bottom:3px;cursor:pointer" onclick="nav('travel')">${nextTrip.dest}</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px">${nextTrip.start} – ${nextTrip.end}</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.4">${nextTrip.purpose}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${tripDocs.slice(0,3).map(d=>`<span class="badge b-green">${d.name.split('.')[0].slice(0,14)} ✓</span>`).join('')}</div>
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('nextTripContent').innerHTML = '<div class="empty-state"><p>No upcoming trips</p><button class="btn btn-ghost btn-sm" onclick="openModal(\'newTripModal\')">Add Trip</button></div>';
+  }
+
+  // Recent docs
+  const recDocs = [...docs].sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
+  const docTypeColor = {pdf:'var(--red)',docx:'var(--blue)',xlsx:'var(--green)',img:'var(--amber)'};
+  const folderBadge = {Trip:'b-blue',Meeting:'b-purple',Project:'b-green',General:'b-gray'};
+  document.getElementById('recentDocsList').innerHTML = recDocs.map(d => `
+    <div style="display:flex;align-items:center;gap:9px;padding:7px;border-radius:var(--r);background:var(--bg3);margin-bottom:6px;cursor:pointer" onclick="nav('docs')">
+      <div style="width:30px;height:30px;border-radius:6px;background:rgba(0,0,0,.3);display:grid;place-items:center;flex-shrink:0;color:${docTypeColor[d.type]||'var(--text2)'}">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+        <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">${d.date} · ${d.size}</div>
+      </div>
+      <span class="badge ${folderBadge[d.folder]||'b-gray'}" style="font-size:9px">${d.folder}</span>
+    </div>`).join('');
+}
+
+// ============================================================
+//  CALENDAR
+// ============================================================
+let calYear = 2026, calMonth = 4; // May = 4
+let calView = 'month';
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+function goToday() { calYear = TODAY.getFullYear(); calMonth = TODAY.getMonth(); renderCalendar(); }
+function setCalView(v, el) {
+  calView = v;
+  document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthLabel').textContent = months[calMonth] + ' ' + calYear;
+
+  if (calView === 'month') {
+    document.getElementById('calMonthView').style.display = '';
+    document.getElementById('calWeekView').style.display = 'none';
+    renderMonthCal();
+  } else {
+    document.getElementById('calMonthView').style.display = 'none';
+    document.getElementById('calWeekView').style.display = '';
+    renderWeekCal();
+  }
+}
+
+function renderMonthCal() {
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayStr = fmtDate(TODAY);
+  const total = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  const calGrid = document.getElementById('calGrid');
+  calGrid.innerHTML = '';
+
+  for (let i = 0; i < total; i++) {
+    const dayNum = i - firstDay + 1;
+    const isCurrentMonth = dayNum >= 1 && dayNum <= daysInMonth;
+    const dateStr = isCurrentMonth ? `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}` : null;
+    const isToday = dateStr === todayStr;
+
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + (isToday?' today':'') + (!isCurrentMonth?' other-month':'');
+
+    const displayDay = isCurrentMonth ? dayNum : (dayNum < 1 ? new Date(calYear,calMonth,dayNum).getDate() : dayNum - daysInMonth);
+    let html = `<div class="cal-date-num">${displayDay}</div>`;
+
+    if (isCurrentMonth && dateStr) {
+      const dayEvs = events.filter(e => e.date === dateStr).sort((a,b) => a.time.localeCompare(b.time));
+      const evClass = {f:'cev-f',ea:'cev-ea',travel:'cev-tr',personal:'cev-p',internal:'cev-int'};
+      const shown = dayEvs.slice(0,3);
+      shown.forEach(ev => {
+        const cls = ev.type === 'travel' ? 'cev-tr' : ev.type === 'personal' ? 'cev-p' : ev.type === 'internal' ? 'cev-int' : evClass[ev.cal] || 'cev-f';
+        html += `<div class="cal-ev ${cls}" onclick="event.stopPropagation();showEvPanel(${ev.id})">${ev.title}</div>`;
+      });
+      if (dayEvs.length > 3) html += `<div class="cal-more">+${dayEvs.length-3} more</div>`;
+      cell.addEventListener('click', () => { document.getElementById('nevDate').value = dateStr; openModal('newEventModal'); });
+    }
+
+    cell.innerHTML = html;
+    calGrid.appendChild(cell);
+  }
+}
+
+function renderWeekCal() {
+  // Find start of week containing today
+  const weekStart = new Date(TODAY);
+  weekStart.setDate(TODAY.getDate() - TODAY.getDay());
+  const days = Array.from({length:7}, (_,i) => { const d=new Date(weekStart); d.setDate(d.getDate()+i); return d; });
+  const hours = Array.from({length:14}, (_,i) => i+7); // 7am to 8pm
+
+  let html = `<div class="week-grid">
+    <div style="display:flex;flex-direction:column">
+      <div style="height:40px;border-bottom:1px solid var(--border)"></div>
+      ${hours.map(h=>`<div class="week-time-lbl">${h}:00</div>`).join('')}
+    </div>`;
+
+  days.forEach(day => {
+    const dateStr = fmtDate(day);
+    const isToday = dateStr === fmtDate(TODAY);
+    const dayEvs = events.filter(e => e.date === dateStr);
+    html += `<div style="display:flex;flex-direction:column;min-width:120px">
+      <div class="week-day-hd ${isToday?'today-hd':''}">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day.getDay()]} ${day.getDate()}</div>
+      ${hours.map(h => {
+        const slotEvs = dayEvs.filter(e => parseInt(e.time) === h);
+        return `<div class="week-slot">${slotEvs.map(ev => {
+          const cls = ev.type==='travel'?'cev-tr':ev.type==='personal'?'cev-p':ev.type==='internal'?'cev-int':ev.cal==='ea'?'cev-ea':'cev-f';
+          return `<div class="week-event ${cls}" onclick="showEvPanel(${ev.id})" style="background:rgba(124,110,247,.2)">${ev.time} ${ev.title}</div>`;
+        }).join('')}</div>`;
+      }).join('')}
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('calWeekView').innerHTML = html;
+}
+
+// ============================================================
+//  EVENT PANEL
+// ============================================================
+function showEvPanel(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  document.getElementById('evPanelTitle').textContent = ev.title;
+
+  const typeLabel = {external:'External Meeting',internal:'Internal',travel:'Travel Day',personal:'Personal'};
+  const typeBC = {external:'b-purple',internal:'b-blue',travel:'b-amber',personal:'b-pink'};
+  const calLabel = ev.cal === 'f' ? `<span class="badge b-purple">Founder</span>` : `<span class="badge b-green">EA</span>`;
+  document.getElementById('evPanelBadges').innerHTML = `${calLabel}<span class="badge ${typeBC[ev.type]||'b-gray'}">${typeLabel[ev.type]||ev.type}</span>`;
+
+  const linkedDocs = docs.filter(d => ev.docs.includes(d.id));
+  const linkedTasks = tasks.filter(t => ev.tasks.includes(t.id));
+
+  document.getElementById('evPanelBody').innerHTML = `
+    <div class="ev-field"><div class="ev-field-lbl">DATE & TIME</div><div class="ev-field-val">${ev.date} at ${ev.time} · ${ev.dur}</div></div>
+    ${ev.attendees ? `<div class="ev-field"><div class="ev-field-lbl">ATTENDEES</div><div class="ev-field-val">${ev.attendees}</div></div>` : ''}
+    ${ev.agenda ? `<div class="ev-field"><div class="ev-field-lbl">AGENDA</div><div class="ev-field-val" style="white-space:pre-line">${ev.agenda}</div></div>` : ''}
+    ${ev.prep ? `<div class="ev-field"><div class="ev-field-lbl">PREP NOTES</div><div class="ev-field-val" style="background:var(--bg3);padding:9px;border-radius:var(--r);border-left:2px solid var(--accent);white-space:pre-line">${ev.prep}</div></div>` : ''}
+    <div class="ev-field">
+      <div class="ev-field-lbl">LINKED DOCUMENTS</div>
+      ${linkedDocs.length ? linkedDocs.map(d=>`<div class="linked-doc-row"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${d.name}</div>`).join('') : '<div style="font-size:11px;color:var(--text3)">No documents attached</div>'}
+    </div>
+    <div class="ev-field">
+      <div class="ev-field-lbl">LINKED FOLLOW-UPS</div>
+      ${linkedTasks.length ? linkedTasks.map(t=>`<div class="linked-task-row"><div class="prio-dot ${t.priority==='High'?'pd-h':t.priority==='Medium'?'pd-m':'pd-l'}" style="flex-shrink:0;margin-top:0"></div>${t.title}</div>`).join('') : '<div style="font-size:11px;color:var(--text3)">No tasks linked</div>'}
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="logFollowUp(${ev.id})">+ Log Follow-up</button>
+      <button class="btn btn-ghost btn-sm" onclick="deleteEvent(${ev.id})">Delete Event</button>
+    </div>`;
+
+  document.getElementById('evPanel').classList.add('open');
+}
+
+function closeEvPanel() { document.getElementById('evPanel').classList.remove('open'); }
+
+function deleteEvent(id) {
+  if (confirm('Delete this event?')) {
+    events = events.filter(e => e.id !== id);
+    saveState(); closeEvPanel(); renderPage(currentPage);
+  }
+}
+
+function logFollowUp(evId) {
+  const ev = events.find(e => e.id === evId);
+  document.getElementById('qaType').value = 'task';
+  toggleQAFields();
+  if (ev) document.getElementById('qaDesc').value = 'Follow-up: ' + ev.title;
+  closeEvPanel();
+  openModal('quickAddModal');
+}
+
+// ============================================================
+//  NEW EVENT SAVE
+// ============================================================
+function saveNewEvent() {
+  const title = document.getElementById('nevTitle').value.trim();
+  if (!title) { alert('Please enter a title.'); return; }
+  const ev = {
+    id: ++nextId,
+    title,
+    date: document.getElementById('nevDate').value || fmtDate(TODAY),
+    time: document.getElementById('nevTime').value || '09:00',
+    dur: document.getElementById('nevDur').value,
+    cal: document.getElementById('nevCal').value,
+    type: document.getElementById('nevType').value,
+    attendees: document.getElementById('nevAttend').value,
+    agenda: document.getElementById('nevAgenda').value,
+    prep: document.getElementById('nevPrep').value,
+    docs: [], tasks: []
+  };
+  events.push(ev);
+  addNotif('calendar','Event created',`<strong>${title}</strong> added to calendar for ${ev.date}`);
+  saveState(); closeModal('newEventModal');
+  document.getElementById('nevTitle').value='';
+  if(currentPage==='calendar') renderCalendar();
+  if(currentPage==='dashboard') renderDashboard();
+}
+
+// ============================================================
+//  KANBAN
+// ============================================================
+let taskFilter = 'all';
+
+function filterTasks(f) {
+  taskFilter = f;
+  document.querySelectorAll('[id^="tf-"]').forEach(b => b.classList.remove('btn-primary'));
+  document.getElementById('tf-'+f)?.classList.add('btn-primary');
+  renderKanban();
+}
+
+function renderKanban() {
+  const today = fmtDate(TODAY);
+  let filtered = tasks;
+  if (taskFilter === 'Founder') filtered = tasks.filter(t => t.owner === 'Founder');
+  else if (taskFilter === 'EA') filtered = tasks.filter(t => t.owner === 'EA');
+  else if (taskFilter === 'overdue') filtered = tasks.filter(t => t.due && t.due < today && t.status !== 'done');
+
+  const cols = [
+    {key:'todo',label:'TO DO'},
+    {key:'inprogress',label:'IN PROGRESS'},
+    {key:'done',label:'DONE'}
+  ];
+
+  document.getElementById('kanbanWrap').innerHTML = cols.map(col => {
+    const colTasks = filtered.filter(t => t.status === col.key);
+    return `<div class="kan-col">
+      <div class="kan-hd">
+        <div class="kan-col-title">${col.label}</div>
+        <div class="kan-count">${colTasks.length}</div>
+      </div>
+      <div class="kan-body">
+        ${colTasks.length ? colTasks.map(t => renderTaskCard(t, today)).join('') : '<div style="font-size:11px;color:var(--text4);text-align:center;padding:12px">Empty</div>'}
+      </div>
+    </div>`;
+  }).join('');
+  updateBadges();
+}
+
+function renderTaskCard(t, today) {
+  const over = t.due && t.due < today && t.status !== 'done';
+  const u = userLabel(t.owner);
+  const tagMap = {todo:'',inprogress:'',done:''};
+  return `<div class="task-card ${t.status==='done'?'done-card':''}" onclick="openTaskDetail(${t.id})">
+    <div class="tc-title ${t.status==='done'?'strikethrough':''}">${t.title}</div>
+    <div class="tc-meta">
+      <div class="tc-owner"><div class="avatar ${u.avClass} av-sm">${u.init}</div>${t.owner}</div>
+      ${t.due ? `<div class="tc-due ${over?'overdue':''}">${over?'⚠ ':''}${t.due}</div>` : ''}
+      <div class="prio-dot ${t.priority==='High'?'pd-h':t.priority==='Medium'?'pd-m':'pd-l'}" style="margin-left:auto"></div>
+    </div>
+    ${t.tag ? `<div class="tc-tags"><span class="badge b-gray" style="font-size:9px">${t.tag}</span></div>` : ''}
+    ${t.progress > 0 && t.status !== 'done' ? `<div class="tc-prog"><div class="prog-bar"><div class="prog-fill" style="width:${t.progress}%"></div></div><div class="prog-text">${t.progress}% complete</div></div>` : ''}
+  </div>`;
+}
+
+function openTaskDetail(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  const today = fmtDate(TODAY);
+  const over = t.due && t.due < today && t.status !== 'done';
+  const stages = {todo:'inprogress',inprogress:'done',done:'todo'};
+  const stageLabel = {todo:'→ Move to In Progress',inprogress:'→ Mark as Done',done:'→ Reopen'};
+
+  document.getElementById('tdTitle').textContent = t.title;
+  document.getElementById('tdSub').textContent = `${t.owner} · ${t.priority} priority · Due ${t.due||'—'}`;
+  document.getElementById('tdBody').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <span class="badge ${t.priority==='High'?'b-red':t.priority==='Medium'?'b-amber':'b-green'}">${t.priority}</span>
+      <span class="badge ${t.status==='done'?'b-green':t.status==='inprogress'?'b-blue':'b-gray'}">${t.status}</span>
+      ${over ? '<span class="badge b-red">OVERDUE</span>' : ''}
+      ${t.tag ? `<span class="badge b-gray">${t.tag}</span>` : ''}
+    </div>
+    ${t.notes ? `<div class="form-group"><label class="form-label">NOTES</label><div style="font-size:12px;color:var(--text2);background:var(--bg3);padding:10px;border-radius:var(--r);line-height:1.6;white-space:pre-line">${t.notes}</div></div>` : ''}
+    ${t.progress ? `<div class="form-group"><label class="form-label">PROGRESS</label><div class="prog-bar" style="height:6px;margin-top:4px"><div class="prog-fill" style="width:${t.progress}%"></div></div><div class="prog-text" style="margin-top:5px">${t.progress}%</div></div>` : ''}
+    <div class="form-group">
+      <label class="form-label">EDIT NOTES</label>
+      <textarea class="form-input" id="tdNoteEdit" rows="3">${t.notes||''}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">PROGRESS (%)</label>
+      <input type="range" min="0" max="100" value="${t.progress}" class="form-input" id="tdProgress" style="padding:4px 0">
+    </div>`;
+
+  document.getElementById('tdMoveBtn').textContent = stageLabel[t.status] || 'Move';
+  document.getElementById('tdMoveBtn').onclick = () => {
+    t.status = stages[t.status];
+    t.notes = document.getElementById('tdNoteEdit').value;
+    t.progress = parseInt(document.getElementById('tdProgress').value);
+    if (t.status === 'done') t.progress = 100;
+    addNotif('task','Task updated',`<strong>${t.title}</strong> moved to ${t.status}`);
+    saveState(); closeModal('taskDetailModal'); renderKanban(); if(currentPage==='dashboard') renderDashboard();
+  };
+  document.getElementById('tdDeleteBtn').onclick = () => {
+    if (confirm('Delete this task?')) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveState(); closeModal('taskDetailModal'); renderKanban(); updateBadges();
+    }
+  };
+  openModal('taskDetailModal');
+}
+
+// ============================================================
+//  TRAVEL
+// ============================================================
+let activeTripId = null;
+let tripTab = 'itinerary';
+
+function renderTravel() {
+  document.getElementById('travelListView').style.display = '';
+  document.getElementById('travelDetailView').style.display = 'none';
+  const upcoming = trips.filter(t => t.status !== 'completed');
+  const completed = trips.filter(t => t.status === 'completed');
+  let html = '';
+  if (upcoming.length) {
+    html += `<div style="margin-bottom:22px"><div style="font-size:9px;color:var(--text4);font-family:'DM Mono',monospace;letter-spacing:1.2px;font-weight:600;margin-bottom:12px">UPCOMING</div><div class="trip-grid">${upcoming.map(renderTripCard).join('')}</div></div>`;
+  }
+  if (completed.length) {
+    html += `<div><div style="font-size:9px;color:var(--text4);font-family:'DM Mono',monospace;letter-spacing:1.2px;font-weight:600;margin-bottom:12px">COMPLETED</div><div class="trip-grid">${completed.map(t => renderTripCard(t, true)).join('')}</div></div>`;
+  }
+  if (!trips.length) html = '<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 2 16.5 3.5L13 7 4.8 5.2l-1.1 1.1 7.5 3.2-2.7 2.7-2.6-.6-.7.7 3.3 2.3 2.3 3.3.7-.7-.6-2.6 2.7-2.7 3.2 7.5z"/></svg><p>No trips planned yet</p><button class="btn btn-primary btn-sm" onclick="openModal(\'newTripModal\')">Create First Trip</button></div>';
+  document.getElementById('travelListBody').innerHTML = html;
+}
+
+function renderTripCard(t, faded=false) {
+  const days = Math.ceil((new Date(t.start) - TODAY) / 86400000);
+  const countdown = t.status==='completed' ? 'Completed' : days<=0 ? 'Active now' : `${days} days away`;
+  return `<div class="trip-card ${faded?'':''}" style="${faded?'opacity:.55':''}" onclick="openTripDetail(${t.id})">
+    <div class="trip-banner" style="background:${TRIP_COLORS[t.color]||TRIP_COLORS.blue}">
+      <div class="trip-dest-text">${t.dest}</div>
+    </div>
+    <div class="trip-body">
+      <div class="trip-dates">${t.start} – ${t.end}</div>
+      <div class="trip-purpose">${t.purpose}</div>
+      <div class="trip-footer">
+        <span class="badge ${t.status==='completed'?'b-green':t.status==='upcoming'?'b-blue':'b-amber'}">${t.status}</span>
+        <span class="trip-countdown">${countdown}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openTripDetail(id) {
+  activeTripId = id;
+  tripTab = 'itinerary';
+  const t = trips.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('travelListView').style.display = 'none';
+  document.getElementById('travelDetailView').style.display = '';
+  document.getElementById('tripDetailBadges').innerHTML = `
+    <span class="badge b-blue" style="margin-right:4px">${t.dest}</span>
+    <span class="badge ${t.status==='completed'?'b-green':'b-amber'}">${t.status}</span>
+    <button class="btn btn-danger btn-sm" style="margin-left:8px" onclick="deleteTrip(${id})">Delete Trip</button>`;
+  renderTripDetail(t);
+  renderTripTabs(t);
+}
+
+function renderTripDetail(t) {
+  document.getElementById('tripDetailContent').innerHTML = `
+    <div class="trip-tabs-bar">
+      <div class="trip-tab ${tripTab==='itinerary'?'active':''}" onclick="switchTripTab('itinerary',this,${t.id})">Itinerary</div>
+      <div class="trip-tab ${tripTab==='documents'?'active':''}" onclick="switchTripTab('documents',this,${t.id})">Documents (${docs.filter(d=>t.docs.includes(d.id)).length})</div>
+      <div class="trip-tab ${tripTab==='meetings'?'active':''}" onclick="switchTripTab('meetings',this,${t.id})">Meetings (${(t.meetings||[]).length})</div>
+      <div class="trip-tab ${tripTab==='notes'?'active':''}" onclick="switchTripTab('notes',this,${t.id})">Notes</div>
+    </div>
+    <div id="tripTabContent" class="trip-tab-content active"></div>`;
+  renderTripTabs(t);
+}
+
+function renderTripTabs(t) {
+  const days = Math.ceil((new Date(t.start) - TODAY) / 86400000);
+  let html = '';
+  if (tripTab === 'itinerary') {
+    if (!t.itinerary || !t.itinerary.length) {
+      html = '<div class="empty-state"><p>No itinerary added yet</p></div>';
+    } else {
+      html = t.itinerary.map(day => `
+        <div class="itin-day">
+          <div class="itin-day-hd">${day.day}</div>
+          ${day.items.map(item => `<div class="itin-item">
+            <div class="itin-time">${item.time}</div>
+            <div class="itin-body">
+              <div class="itin-title">${item.title}</div>
+              <div class="itin-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${item.loc}</div>
+            </div>
+          </div>`).join('')}
+        </div>`).join('');
+    }
+  } else if (tripTab === 'documents') {
+    const tripDocs = docs.filter(d => t.docs.includes(d.id));
+    const docTypeColor = {pdf:'var(--red)',docx:'var(--blue)',xlsx:'var(--green)',img:'var(--amber)'};
+    html = `<div style="margin-bottom:14px"><button class="btn btn-primary btn-sm" onclick="attachDocToTrip(${t.id})">+ Upload Document</button></div>`;
+    html += tripDocs.length ? `<div class="doc-grid">${tripDocs.map(d => `
+      <div class="doc-card">
+        <div class="doc-icon" style="background:rgba(0,0,0,.3);color:${docTypeColor[d.type]||'var(--text2)'}">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">${d.date} · ${d.size}</div>
+        ${d.notes ? `<div class="doc-folder-tag">${d.notes}</div>` : ''}
+      </div>`).join('')}</div>` : '<div class="empty-state"><p>No documents attached</p></div>';
+  } else if (tripTab === 'meetings') {
+    const tripMtgs = events.filter(e => (t.meetings||[]).includes(e.id));
+    const typeBC = {external:'b-purple',internal:'b-blue',travel:'b-amber',personal:'b-pink'};
+    html = tripMtgs.length ? tripMtgs.map(ev => `
+      <div class="card card-sm" style="margin-bottom:10px;cursor:pointer" onclick="showEvPanel(${ev.id})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div style="font-size:13px;font-weight:600">${ev.title}</div>
+          <span class="badge ${typeBC[ev.type]||'b-gray'}">${ev.type}</span>
+        </div>
+        <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px">${ev.date} · ${ev.time} · ${ev.dur}</div>
+        ${ev.agenda ? `<div style="font-size:12px;color:var(--text2)">${ev.agenda}</div>` : ''}
+      </div>`).join('') : '<div class="empty-state"><p>No meetings linked to this trip</p></div>';
+  } else if (tripTab === 'notes') {
+    html = `
+      <div class="card card-sm" style="margin-bottom:14px">
+        <div class="card-hd"><div class="card-title">TRIP NOTES & LOGISTICS</div></div>
+        <textarea class="form-input" id="tripNotesField" rows="8" style="margin-bottom:10px" placeholder="Add logistics, emergency contacts, dietary preferences…">${t.notes||''}</textarea>
+        <button class="btn btn-primary btn-sm" onclick="saveTripNotes(${t.id})">Save Notes</button>
+      </div>
+      <div class="card card-sm">
+        <div class="card-hd"><div class="card-title">TRIP OVERVIEW</div></div>
+        <div style="font-size:12px;color:var(--text2);display:grid;gap:8px">
+          <div style="display:flex;justify-content:space-between"><span>Departure</span><span style="font-family:'DM Mono',monospace;color:var(--text)">${t.start}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Return</span><span style="font-family:'DM Mono',monospace;color:var(--text)">${t.end}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Duration</span><span style="font-family:'DM Mono',monospace;color:var(--text)">${Math.ceil((new Date(t.end)-new Date(t.start))/86400000)+1} days</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Documents</span><span style="font-family:'DM Mono',monospace;color:var(--text)">${docs.filter(d=>t.docs.includes(d.id)).length} attached</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Days until departure</span><span style="font-family:'DM Mono',monospace;color:${days<=7?'var(--amber)':'var(--text)'}">${Math.max(0,days)} days</span></div>
+        </div>
+      </div>`;
+  }
+  const el = document.getElementById('tripTabContent');
+  if (el) { el.innerHTML = html; el.className = 'trip-tab-content active'; }
+}
+
+function switchTripTab(tab, el, id) {
+  tripTab = tab;
+  document.querySelectorAll('.trip-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const t = trips.find(x => x.id === id);
+  if (t) renderTripTabs(t);
+}
+
+function saveTripNotes(id) {
+  const t = trips.find(x => x.id === id);
+  if (t) { t.notes = document.getElementById('tripNotesField').value; saveState(); }
+  showToast('Notes saved');
+}
+
+function closeTripDetail() { activeTripId = null; renderTravel(); }
+
+function deleteTrip(id) {
+  if (confirm('Delete this trip and all its data?')) {
+    trips = trips.filter(t => t.id !== id);
+    saveState(); closeTripDetail();
+  }
+}
+
+function attachDocToTrip(tripId) {
+  document.getElementById('docFolder').value = 'Trip';
+  openModal('uploadDocModal');
+  window._pendingTripDoc = tripId;
+}
+
+function saveNewTrip() {
+  const dest = document.getElementById('tripDest').value.trim();
+  if (!dest) { alert('Enter a destination.'); return; }
+  const trip = {
+    id: ++nextId,
+    dest,
+    start: document.getElementById('tripStart').value,
+    end: document.getElementById('tripEnd').value,
+    purpose: document.getElementById('tripPurpose').value,
+    color: document.getElementById('tripColor').value,
+    status: 'upcoming',
+    docs: [], itinerary: [], notes: '', meetings: []
+  };
+  trips.push(trip);
+  const days = trip.start ? Math.ceil((new Date(trip.start)-TODAY)/86400000) : 0;
+  addNotif('trip','Trip created',`<strong>${dest}</strong> added. ${days>0?days+' days away.':''}`);
+  saveState(); closeModal('newTripModal'); renderTravel();
+  document.getElementById('tripDest').value='';
+  document.getElementById('tripPurpose').value='';
+}
+
+// ============================================================
+//  DOCUMENTS
+// ============================================================
+let docFolder = 'All';
+
+function renderDocs() {
+  const folders = ['All', 'Trip', 'Meeting', 'Project', 'General'];
+  document.getElementById('folderRow').innerHTML = folders.map(f =>
+    `<div class="folder-btn ${f===docFolder?'active':''}" onclick="setDocFolder('${f}',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>${f}
+    </div>`).join('');
+  renderDocGrid();
+}
+
+function setDocFolder(f, el) {
+  docFolder = f;
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderDocGrid();
+}
+
+function renderDocGrid() {
+  const q = (document.getElementById('docSearch')?.value||'').toLowerCase();
+  let filtered = docs;
+  if (docFolder !== 'All') filtered = filtered.filter(d => d.folder === docFolder);
+  if (q) filtered = filtered.filter(d => d.name.toLowerCase().includes(q) || d.tags.toLowerCase().includes(q));
+  filtered = [...filtered].sort((a,b) => b.date.localeCompare(a.date));
+
+  const docTypeColor = {pdf:'var(--red)',docx:'var(--blue)',xlsx:'var(--green)',img:'var(--amber)'};
+  const folderBadge = {Trip:'b-blue',Meeting:'b-purple',Project:'b-green',General:'b-gray'};
+  document.getElementById('docGrid').innerHTML = filtered.length ? filtered.map(d => `
+    <div class="doc-card" onclick="openDocDetail(${d.id})">
+      <div class="doc-icon" style="background:rgba(0,0,0,.3);color:${docTypeColor[d.type]||'var(--text2)'}">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="doc-name">${d.name}</div>
+      <div class="doc-meta">${d.date}<br>${d.size||''}</div>
+      <div class="doc-folder-tag">${d.folder}</div>
+      ${d.tags ? `<div style="font-size:9px;color:var(--text4);margin-top:4px">${d.tags}</div>` : ''}
+    </div>`).join('')
+    : '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><p>No documents found</p><button class="btn btn-primary btn-sm" onclick="openModal(\'uploadDocModal\')">Upload First Document</button></div>';
+}
+
+function openDocDetail(id) {
+  const d = docs.find(x => x.id === id);
+  if (!d) return;
+  const docTypeColor = {pdf:'var(--red)',docx:'var(--blue)',xlsx:'var(--green)',img:'var(--amber)'};
+  document.getElementById('tdTitle').textContent = d.name;
+  document.getElementById('tdSub').textContent = `${d.folder} · ${d.size} · Added ${d.date}`;
+  document.getElementById('tdBody').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <span class="badge b-gray">${d.type.toUpperCase()}</span>
+      <span class="badge b-blue">${d.folder}</span>
+      ${d.tags.split(',').filter(Boolean).map(tag=>`<span class="badge b-gray">${tag.trim()}</span>`).join('')}
+    </div>
+    ${d.notes ? `<div class="form-group"><label class="form-label">NOTES</label><div style="font-size:12px;color:var(--text2);background:var(--bg3);padding:10px;border-radius:var(--r)">${d.notes}</div></div>` : ''}
+    <div class="form-group">
+      <label class="form-label">UPDATE NOTES</label>
+      <textarea class="form-input" id="docNoteEdit" rows="2">${d.notes||''}</textarea>
+    </div>`;
+  document.getElementById('tdMoveBtn').textContent = 'Save Notes';
+  document.getElementById('tdMoveBtn').onclick = () => {
+    d.notes = document.getElementById('docNoteEdit').value;
+    saveState(); closeModal('taskDetailModal'); renderDocs();
+  };
+  document.getElementById('tdDeleteBtn').textContent = 'Delete Document';
+  document.getElementById('tdDeleteBtn').onclick = () => {
+    if (confirm('Delete this document?')) {
+      docs = docs.filter(x => x.id !== id);
+      saveState(); closeModal('taskDetailModal'); renderDocs();
+    }
+  };
+  openModal('taskDetailModal');
+}
+
+function saveDoc() {
+  const name = document.getElementById('docName').value.trim();
+  if (!name) { alert('Please enter a document name.'); return; }
+  const doc = {
+    id: ++nextId,
+    name: name.includes('.') ? name : name + '.' + document.getElementById('docType').value,
+    folder: document.getElementById('docFolder').value,
+    type: document.getElementById('docType').value,
+    date: fmtDate(TODAY),
+    size: '—',
+    tags: document.getElementById('docTags').value,
+    notes: document.getElementById('docNotes').value,
+    linked: ''
+  };
+  docs.push(doc);
+  // If added from trip detail, link it
+  if (window._pendingTripDoc) {
+    const t = trips.find(x => x.id === window._pendingTripDoc);
+    if (t) t.docs.push(doc.id);
+    window._pendingTripDoc = null;
+  }
+  addNotif('doc','Document added',`<strong>${doc.name}</strong> uploaded to ${doc.folder}`);
+  saveState(); closeModal('uploadDocModal');
+  document.getElementById('docName').value='';
+  document.getElementById('docTags').value='';
+  document.getElementById('docNotes').value='';
+  if (currentPage==='docs') renderDocs();
+  if (currentPage==='travel' && activeTripId) { const t=trips.find(x=>x.id===activeTripId); if(t) renderTripTabs(t); }
+  if (currentPage==='dashboard') renderDashboard();
+}
+
+// ============================================================
+//  NOTIFICATIONS
+// ============================================================
+function addNotif(type, title, text) {
+  notifs.unshift({
+    id: ++nextId,
+    type, title, text,
+    time: 'Just now',
+    read: false,
+    icon: type
+  });
+  updateBadges();
+}
+
+function renderNotifications() {
+  const unread = notifs.filter(n => !n.read);
+  document.getElementById('notifCount').textContent = `${unread.length} unread · ${notifs.length} total`;
+  document.getElementById('notifDot').style.display = unread.length ? '' : 'none';
+
+  const iconSVG = {
+    overdue:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    trip:'<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 2 16.5 3.5L13 7 4.8 5.2l-1.1 1.1 7.5 3.2-2.7 2.7-2.6-.6-.7.7 3.3 2.3 2.3 3.3.7-.7-.6-2.6 2.7-2.7 3.2 7.5z"/>',
+    calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    task:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    doc:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    check:'<polyline points="20 6 9 17 4 12"/>',
+  };
+  const iconColor = {overdue:'var(--red-bg)',trip:'var(--amber-bg)',calendar:'var(--accent-bg)',task:'var(--green-bg)',doc:'var(--blue-bg)',bell:'var(--pink-bg)',check:'var(--green-bg)'};
+  const iconFg = {overdue:'var(--red)',trip:'var(--amber)',calendar:'var(--accent)',task:'var(--green)',doc:'var(--blue)',bell:'var(--pink)',check:'var(--green)'};
+
+  document.getElementById('notifList').innerHTML = notifs.length ? notifs.map(n => `
+    <div class="notif-item" onclick="markRead(${n.id})" style="cursor:pointer">
+      <div class="notif-icon-wrap" style="background:${iconColor[n.icon]||iconColor.bell};color:${iconFg[n.icon]||'var(--text2)'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconSVG[n.icon]||iconSVG.bell}</svg>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text">${n.text}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      ${!n.read ? '<div class="notif-unread-dot"></div>' : ''}
+    </div>`).join('') : '<div class="empty-state"><p>All caught up! No notifications.</p></div>';
+}
+
+function markRead(id) {
+  const n = notifs.find(x => x.id === id);
+  if (n) { n.read = true; saveState(); renderNotifications(); updateBadges(); }
+}
+
+function markAllRead() {
+  notifs.forEach(n => n.read = true);
+  saveState(); renderNotifications(); updateBadges();
+}
+
+function updateBadges() {
+  const today = fmtDate(TODAY);
+  const overdue = tasks.filter(t => t.due && t.due < today && t.status !== 'done');
+  const tb = document.getElementById('taskBadge');
+  if (overdue.length) { tb.textContent = overdue.length; tb.style.display=''; }
+  else tb.style.display='none';
+  const unreadNotifs = notifs.filter(n => !n.read);
+  const nb = document.getElementById('notifBadge');
+  if (unreadNotifs.length) { nb.textContent = unreadNotifs.length; nb.style.display=''; }
+  else nb.style.display='none';
+  document.getElementById('notifDot').style.display = unreadNotifs.length ? '' : 'none';
+}
+
+// ============================================================
+//  AI SUMMARY (rule-based extraction)
+// ============================================================
+function runAISummary() {
+  const transcript = document.getElementById('aiTranscript').value.trim();
+  if (!transcript) { alert('Please paste a meeting transcript.'); return; }
+
+  // Simple heuristic extraction
+  const lines = transcript.split('\n').filter(l => l.trim());
+  const actionKeywords = ['will','need to','should','action item','follow up','todo','by','deadline','assign','responsible','send','prepare','review','confirm','schedule','book','draft'];
+  const decisionKeywords = ['decided','agreed','approved','confirmed','resolved','conclusion'];
+
+  const actions = [];
+  const decisions = [];
+  const topics = new Set();
+
+  lines.forEach(line => {
+    const lower = line.toLowerCase();
+    if (actionKeywords.some(k => lower.includes(k)) && line.length < 200) actions.push(line.trim());
+    if (decisionKeywords.some(k => lower.includes(k))) decisions.push(line.trim());
+    // Extract topics from words > 5 chars, capitalised
+    line.match(/\b[A-Z][a-z]{4,}\b/g)?.forEach(w => topics.add(w));
+  });
+
+  const wordCount = transcript.split(' ').length;
+  const estDuration = Math.round(wordCount / 130) + ' min read-through';
+
+  document.getElementById('aiResult').style.display = '';
+  document.getElementById('aiResult').innerHTML = `
+    <div class="divider"></div>
+    <div class="ai-box">
+      <div class="ai-hd"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>AI SUMMARY</div>
+      <div class="ai-content">
+        <strong>Meeting length estimate:</strong> ~${estDuration} (${wordCount} words)<br><br>
+        ${topics.size > 2 ? `<strong>Key topics discussed:</strong> ${[...topics].slice(0,8).join(', ')}<br><br>` : ''}
+        ${decisions.length ? `<strong>Decisions made:</strong><ul style="margin:6px 0 10px 16px">${decisions.slice(0,5).map(d=>`<li>${d.slice(0,120)}</li>`).join('')}</ul>` : ''}
+        ${actions.length ? `<strong>Potential action items extracted:</strong><ul style="margin:6px 0 0 16px">${actions.slice(0,6).map(a=>`<li style="margin-bottom:4px">${a.slice(0,120)}</li>`).join('')}</ul>` : '<em>No clear action items detected — review transcript manually.</em>'}
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      ${actions.slice(0,3).map((a,i) => `<button class="btn btn-ghost btn-sm" onclick="createTaskFromAI('${a.slice(0,60).replace(/'/g,"\\'")}')">+ Add Task ${i+1}</button>`).join('')}
+    </div>`;
+}
+
+function createTaskFromAI(title) {
+  document.getElementById('qaDesc').value = title;
+  document.getElementById('qaType').value = 'task';
+  toggleQAFields();
+  closeModal('aiModal');
+  openModal('quickAddModal');
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function fmtDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:80px;right:22px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 16px;font-size:12px;z-index:200;box-shadow:var(--shadow);animation:fadeUp .2s ease';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+document.getElementById('topbarSub').textContent = TODAY.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+updateBadges();
+renderDashboard();
+document.getElementById('tf-all')?.classList.add('btn-primary');
+
+// Close ev panel on outside click (not on modal)
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    closeEvPanel();
+  }
+});
+</script>
+</body>
+</html>
